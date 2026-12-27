@@ -12,7 +12,7 @@ permissions:
 jobs:
   build-macos:
     name: Compiler Dépenses pour macOS
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     timeout-minutes: 40
     env:
       DMG_NAME: Depenses-1.0.0-macOS.dmg
@@ -97,12 +97,13 @@ jobs:
           retention-days: 30
 
       - name: Publier la release GitHub
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v') || contains(github.event.head_commit.message, '[release]')
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v1.0.0' }}
         run: |
           set -euo pipefail
+          TITLE="Dépenses ${TAG#v} — macOS"
           cat > "$RUNNER_TEMP/release-notes.md" <<'NOTES'
           # Dépenses pour macOS
 
@@ -123,9 +124,9 @@ jobs:
           L'application est signée en ad hoc et n'est pas notariée par Apple : macOS peut afficher un avertissement au premier lancement. Aucune donnée n'est envoyée sur Internet ; les dépenses restent stockées localement sur votre Mac.
           NOTES
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release edit "$TAG" --title "Dépenses 1.0.0 — macOS" --notes-file "$RUNNER_TEMP/release-notes.md"
+            gh release edit "$TAG" --title "$TITLE" --notes-file "$RUNNER_TEMP/release-notes.md"
             gh release upload "$TAG" dist/Depenses-1.0.0-macOS.dmg dist/Depenses-1.0.0-macOS.dmg.sha256 --clobber
           else
-            gh release create "$TAG" dist/Depenses-1.0.0-macOS.dmg dist/Depenses-1.0.0-macOS.dmg.sha256 --title "Dépenses 1.0.0 — macOS" --notes-file "$RUNNER_TEMP/release-notes.md"
+            gh release create "$TAG" dist/Depenses-1.0.0-macOS.dmg dist/Depenses-1.0.0-macOS.dmg.sha256 --target "$GITHUB_SHA" --title "$TITLE" --notes-file "$RUNNER_TEMP/release-notes.md"
           fi
           gh release view "$TAG" --json url,name,isDraft,isPrerelease,assets
