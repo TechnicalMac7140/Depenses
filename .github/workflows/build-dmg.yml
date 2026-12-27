@@ -3,7 +3,6 @@ name: Build DMG et Release
 on:
   workflow_dispatch:
   push:
-    branches: [main]
     tags: ["v*"]
 
 permissions:
@@ -69,7 +68,7 @@ jobs:
             "dist/$DMG_NAME"
           hdiutil verify "dist/$DMG_NAME"
           hdiutil imageinfo "dist/$DMG_NAME" | grep -E 'Format:|Checksum Type' || true
-          shasum -a 256 "dist/$DMG_NAME" | tee "dist/$DMG_NAME.sha256"
+          (cd dist && shasum -a 256 "$DMG_NAME" | tee "$DMG_NAME.sha256")
           ls -lh dist
 
       - name: Tester le montage du DMG
@@ -97,10 +96,10 @@ jobs:
           retention-days: 30
 
       - name: Publier la release GitHub
-        if: startsWith(github.ref, 'refs/tags/v') || contains(github.event.head_commit.message, '[release]')
+        if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v1.0.0' }}
+          TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
           TITLE="Dépenses ${TAG#v} — macOS"
