@@ -1,0 +1,131 @@
+name: Build DMG et Release
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build-macos:
+    name: Compiler Dépenses pour macOS
+    runs-on: macos-15
+    timeout-minutes: 40
+    env:
+      APP_NAME: Depenses
+      APP_PATH: ${{ runner.temp }}/DerivedData/Build/Products/Release/Depenses.app
+      DMG_NAME: Depenses-1.0.0-macOS.dmg
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Afficher l'environnement de compilation
+        run: |
+          xcodebuild -version
+          sw_vers
+          uname -m
+
+      - name: Compiler l'application macOS (Release universelle)
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project Depenses.xcodeproj \
+            -scheme Depenses \
+            -configuration Release \
+            -destination 'generic/platform=macOS' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            ARCHS="arm64 x86_64" \
+            ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+
+      - name: Signer l'application en ad hoc
+        run: |
+          set -euo pipefail
+          test -d "$APP_PATH"
+          /usr/bin/codesign --force --deep --sign - --timestamp=none "$APP_PATH"
+          /usr/bin/codesign --verify --deep --strict --verbose=2 "$APP_PATH"
+          echo "Architectures : $(/usr/bin/lipo -archs "$APP_PATH/Contents/MacOS/Depenses")"
+          echo "Version : $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP_PATH/Contents/Info.plist") (build $(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP_PATH/Contents/Info.plist"))"
+          echo "Bundle ID : $(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP_PATH/Contents/Info.plist")"
+
+      - name: Créer et vérifier le DMG
+        run: |
+          set -euo pipefail
+          rm -rf dist dmg-stage
+          mkdir -p dist dmg-stage
+          cp -R "$APP_PATH" dmg-stage/
+          ln -s /Applications dmg-stage/Applications
+          hdiutil create \
+            -volname "Dépenses" \
+            -srcfolder dmg-stage \
+            -ov \
+            -format UDZO \
+            -imagekey zlib-level=9 \
+            "dist/$DMG_NAME"
+          hdiutil verify "dist/$DMG_NAME"
+          hdiutil imageinfo "dist/$DMG_NAME" | grep -E 'Format:|Checksum Type' || true
+          shasum -a 256 "dist/$DMG_NAME" | tee "dist/$DMG_NAME.sha256"
+          ls -lh dist
+
+      - name: Tester le montage du DMG
+        run: |
+          set -euo pipefail
+          MOUNT_POINT="$RUNNER_TEMP/dmg-mount"
+          rm -rf "$MOUNT_POINT"
+          mkdir -p "$MOUNT_POINT"
+          hdiutil attach -nobrowse -readonly -mountpoint "$MOUNT_POINT" "dist/$DMG_NAME"
+          trap 'hdiutil detach "$MOUNT_POINT" -force >/dev/null 2>&1 || true' EXIT
+          test -d "$MOUNT_POINT/Depenses.app"
+          test -L "$MOUNT_POINT/Applications"
+          /usr/bin/codesign --verify --deep --strict --verbose=2 "$MOUNT_POINT/Depenses.app"
+          echo "DMG monté et application vérifiée : $(/usr/bin/lipo -archs "$MOUNT_POINT/Depenses.app/Contents/MacOS/Depenses")"
+          hdiutil detach "$MOUNT_POINT"
+
+      - name: Conserver le DMG comme artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Depenses-1.0.0-macOS-dmg
+          path: |
+            dist/Depenses-1.0.0-macOS.dmg
+            dist/Depenses-1.0.0-macOS.dmg.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publier la release GitHub
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/release-notes.md" <<'NOTES'
+          # Dépenses pour macOS
+
+          Application native SwiftUI de gestion de vos dépenses personnelles : saisie avec catégories, liste par mois avec recherche, aperçu mensuel avec graphique et suivi du budget, réglages de devise et stockage local SwiftData.
+
+          ## Contenu de la version 1.0.0
+
+          - **Depenses-1.0.0-macOS.dmg** : application macOS universelle (Apple Silicon et Intel), macOS 14.0 ou plus récent.
+          - **Depenses-1.0.0-macOS.dmg.sha256** : empreinte SHA-256 du DMG.
+          - Version 1.0 (build 1).
+
+          ## Installation
+
+          1. Téléchargez le fichier DMG ci-dessous et ouvrez-le.
+          2. Glissez **Dépenses** dans le dossier **Applications**.
+          3. Au premier lancement, faites un clic droit sur l'app puis **Ouvrir** (ou utilisez Réglages Système → Confidentialité et sécurité → Ouvrir quand même).
+
+          L'application est signée en ad hoc et n'est pas notariée par Apple : macOS peut afficher un avertissement au premier lancement. Aucune donnée n'est envoyée sur Internet ; les dépenses restent stockées localement sur votre Mac.
+          NOTES
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "Dépenses 1.0.0 — macOS" --notes-file "$RUNNER_TEMP/release-notes.md"
+            gh release upload "$TAG" dist/Depenses-1.0.0-macOS.dmg dist/Depenses-1.0.0-macOS.dmg.sha256 --clobber
+          else
+            gh release create "$TAG" dist/Depenses-1.0.0-macOS.dmg dist/Depenses-1.0.0-macOS.dmg.sha256 --title "Dépenses 1.0.0 — macOS" --notes-file "$RUNNER_TEMP/release-notes.md"
+          fi
+          gh release view "$TAG" --json url,name,isDraft,isPrerelease,assets
