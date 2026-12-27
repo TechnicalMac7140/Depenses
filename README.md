@@ -2,6 +2,14 @@
 
 Application SwiftUI de gestion des dépenses personnelles, pour **iPhone, iPad et Mac** depuis un seul projet Xcode.
 
+## Télécharger l'app pour Mac
+
+Le DMG est publié dans les [versions GitHub](https://github.com/TechnicalMac7140/Depenses/releases/latest) :
+
+- **Depenses-1.0.0-macOS.dmg** — application universelle (Apple Silicon et Intel), pour macOS 14.0 ou plus récent.
+
+Ouvrez le DMG, glissez **Dépenses** dans le dossier *Applications*, puis lancez l'application. Elle est signée en ad hoc et non notariée par Apple : au premier lancement, faites un clic droit sur l'app puis **Ouvrir** (ou passez par Réglages Système → Confidentialité et sécurité → Ouvrir quand même).
+
 ## Lancer l'app
 
 1. Ouvre `Depenses.xcodeproj` avec Xcode 15 ou plus récent (le projet cible iOS 17 et macOS 14).
