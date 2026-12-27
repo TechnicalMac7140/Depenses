@@ -15,8 +15,6 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 40
     env:
-      APP_NAME: Depenses
-      APP_PATH: ${{ runner.temp }}/DerivedData/Build/Products/Release/Depenses.app
       DMG_NAME: Depenses-1.0.0-macOS.dmg
     steps:
       - name: Récupérer le dépôt
@@ -46,6 +44,7 @@ jobs:
       - name: Signer l'application en ad hoc
         run: |
           set -euo pipefail
+          APP_PATH="$RUNNER_TEMP/DerivedData/Build/Products/Release/Depenses.app"
           test -d "$APP_PATH"
           /usr/bin/codesign --force --deep --sign - --timestamp=none "$APP_PATH"
           /usr/bin/codesign --verify --deep --strict --verbose=2 "$APP_PATH"
@@ -56,6 +55,7 @@ jobs:
       - name: Créer et vérifier le DMG
         run: |
           set -euo pipefail
+          APP_PATH="$RUNNER_TEMP/DerivedData/Build/Products/Release/Depenses.app"
           rm -rf dist dmg-stage
           mkdir -p dist dmg-stage
           cp -R "$APP_PATH" dmg-stage/
