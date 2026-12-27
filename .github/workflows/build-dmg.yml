@@ -12,7 +12,7 @@ permissions:
 jobs:
   build-macos:
     name: Compiler Dépenses pour macOS
-    runs-on: macos-15
+    runs-on: macos-latest
     timeout-minutes: 40
     env:
       DMG_NAME: Depenses-1.0.0-macOS.dmg
