@@ -1,5 +1,6 @@
 import Foundation
 import WatchConnectivity
+import Combine
 import SwiftData
 
 /// Synchronisation côté montre : la montre affiche un instantané envoyé par l'iPhone

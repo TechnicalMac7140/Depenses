@@ -1,6 +1,7 @@
 #if os(iOS)
 import Foundation
 import WatchConnectivity
+import Combine
 import SwiftData
 
 /// Synchronisation côté iPhone : l'iPhone est la référence, l'Apple Watch reçoit un instantané.

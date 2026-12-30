@@ -129,6 +129,8 @@
 				B10000000000000000000010 /* SettingsView.swift */,
 				B10000000000000000000011 /* Theme.swift */,
 				B10000000000000000000012 /* Assets.xcassets */,
+				B20000000000000000000001 /* WatchExpenseRecord.swift */,
+				B20000000000000000000002 /* WatchSyncPhone.swift */,
 			);
 			path = Depenses;
 			sourceTree = "<group>";
@@ -269,6 +271,8 @@
 				A10000000000000000000009 /* RootView.swift in Sources */,
 				A10000000000000000000010 /* SettingsView.swift in Sources */,
 				A10000000000000000000011 /* Theme.swift in Sources */,
+				A20000000000000000000001 /* WatchExpenseRecord.swift in Sources */,
+				A20000000000000000000002 /* WatchSyncPhone.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
