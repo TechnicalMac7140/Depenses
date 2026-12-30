@@ -22,7 +22,6 @@ final class WatchSync: NSObject, ObservableObject, WCSessionDelegate {
         guard WCSession.isSupported() else { return }
         let session = WCSession.default
         session.delegate = self
-        session.delegateQueue = .main
         session.activate()
     }
 

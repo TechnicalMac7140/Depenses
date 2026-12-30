@@ -12,22 +12,26 @@ permissions:
 jobs:
   build:
     name: Compiler (${{ matrix.name }})
-    runs-on: macos-15-intel
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         include:
           - name: macOS
+            runner: macos-15-intel
             scheme: Depenses
             destination: generic/platform=macOS
           - name: iOS
+            runner: macos-15-intel
             scheme: Depenses
             destination: generic/platform=iOS Simulator
           - name: visionOS
+            runner: macos-15
             scheme: Depenses
-            destination: generic/platform=visionOS
+            destination: "platform=visionOS Simulator,name=Apple Vision Pro"
           - name: watchOS
+            runner: macos-15-intel
             scheme: DepensesWatch
             destination: generic/platform=watchOS
     steps:
@@ -42,11 +46,12 @@ jobs:
       - name: Lister les schemes
         run: xcodebuild -list -project Depenses.xcodeproj
 
-      - name: Autoriser la compilation visionOS sur Mac Intel
+      - name: Préparer le runtime visionOS
         if: matrix.name == 'visionOS'
         run: |
-          defaults write com.apple.dt.Xcode AllowUnsupportedVisionOSHost -bool YES
-          defaults write com.apple.CoreSimulator AllowUnsupportedVisionOSHost -bool YES
+          if ! xcrun simctl list devices available | grep -q "Apple Vision Pro"; then
+            xcodebuild -downloadPlatform visionOS
+          fi
 
       - name: Compiler
         run: |
