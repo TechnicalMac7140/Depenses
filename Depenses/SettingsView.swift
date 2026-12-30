@@ -54,7 +54,7 @@ struct SettingsView: View {
 
                 Section("À propos") {
                     LabeledContent("Application", value: "Dépenses")
-                    LabeledContent("Version", value: "1.0")
+                    LabeledContent("Version", value: "2.0")
                     Text("Toutes tes dépenses restent stockées localement sur cet appareil.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)

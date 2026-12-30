@@ -14,7 +14,7 @@ jobs:
     runs-on: macos-15-intel
     timeout-minutes: 40
     env:
-      DMG_NAME: Depenses-1.0.0-macOS.dmg
+      DMG_NAME: Depenses-2.0.0-macOS.dmg
     steps:
       - name: Récupérer le dépôt
         uses: actions/checkout@v4
@@ -88,10 +88,10 @@ jobs:
       - name: Conserver le DMG comme artefact
         uses: actions/upload-artifact@v4
         with:
-          name: Depenses-1.0.0-macOS-dmg
+          name: Depenses-2.0.0-macOS-dmg
           path: |
-            dist/Depenses-1.0.0-macOS.dmg
-            dist/Depenses-1.0.0-macOS.dmg.sha256
+            dist/Depenses-2.0.0-macOS.dmg
+            dist/Depenses-2.0.0-macOS.dmg.sha256
           if-no-files-found: error
           retention-days: 30
 
@@ -108,11 +108,17 @@ jobs:
 
           Application native SwiftUI de gestion de vos dépenses personnelles : saisie avec catégories, liste par mois avec recherche, aperçu mensuel avec graphique et suivi du budget, réglages de devise et stockage local SwiftData.
 
-          ## Contenu de la version 1.0.0
+          ## Nouveautés de la version 2.0.0
 
-          - **Depenses-1.0.0-macOS.dmg** : application macOS universelle (Apple Silicon et Intel), macOS 14.0 ou plus récent.
-          - **Depenses-1.0.0-macOS.dmg.sha256** : empreinte SHA-256 du DMG.
-          - Version 1.0 (build 1).
+          - **Apple Vision Pro** : interface native visionOS (matériau translucide, effets de survol, bouton Nouvelle dépense dans l’ornement inférieur).
+          - **Apple Watch** : nouvelle app compagnon — aperçu mensuel avec jauge de budget, répartition par catégorie, liste des dépenses, ajout rapide (+1, +5, +10) et suppression par glissement.
+          - **Synchronisation iPhone ↔ Apple Watch** : l’iPhone reste la référence et envoie l’état complet à la montre ; les ajouts et suppressions faits sur la montre remontent à l’iPhone.
+          - Version 2.0.0 (build 2).
+
+          ## Contenu de la version 2.0.0
+
+          - **Depenses-2.0.0-macOS.dmg** : application macOS universelle (Apple Silicon et Intel), macOS 14.0 ou plus récent.
+          - **Depenses-2.0.0-macOS.dmg.sha256** : empreinte SHA-256 du DMG.
 
           ## Installation
 
@@ -124,8 +130,8 @@ jobs:
           NOTES
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release edit "$TAG" --title "$TITLE" --notes-file "$RUNNER_TEMP/release-notes.md"
-            gh release upload "$TAG" dist/Depenses-1.0.0-macOS.dmg dist/Depenses-1.0.0-macOS.dmg.sha256 --clobber
+            gh release upload "$TAG" dist/Depenses-2.0.0-macOS.dmg dist/Depenses-2.0.0-macOS.dmg.sha256 --clobber
           else
-            gh release create "$TAG" dist/Depenses-1.0.0-macOS.dmg dist/Depenses-1.0.0-macOS.dmg.sha256 --target "$GITHUB_SHA" --title "$TITLE" --notes-file "$RUNNER_TEMP/release-notes.md"
+            gh release create "$TAG" dist/Depenses-2.0.0-macOS.dmg dist/Depenses-2.0.0-macOS.dmg.sha256 --target "$GITHUB_SHA" --title "$TITLE" --notes-file "$RUNNER_TEMP/release-notes.md"
           fi
           gh release view "$TAG" --json url,name,isDraft,isPrerelease,assets
