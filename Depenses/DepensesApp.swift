@@ -25,6 +25,9 @@ struct DepensesApp: App {
         #if os(macOS)
         RootView()
             .frame(minWidth: 820, minHeight: 620)
+        #elseif os(visionOS)
+        RootView()
+            .frame(minWidth: 920, minHeight: 720)
         #else
         RootView()
         #endif

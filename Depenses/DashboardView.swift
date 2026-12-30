@@ -16,6 +16,7 @@ struct DashboardView: View {
     @AppStorage("currencyCode") private var currencyCode: String = "EUR"
     @AppStorage("monthlyBudget") private var monthlyBudget: Double = 0
     @State private var month: Date = Date().startOfMonth
+    @State private var isPresentingNewExpense = false
 
     private var monthExpenses: [Expense] {
         expenses.filter { Calendar.current.isDate($0.date, equalTo: month, toGranularity: .month) }
@@ -49,6 +50,14 @@ struct DashboardView: View {
         return "\(count) dépenses ce mois-ci"
     }
 
+    private var contentMaxWidth: CGFloat {
+        #if os(visionOS)
+        920
+        #else
+        760
+        #endif
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -66,10 +75,24 @@ struct DashboardView: View {
                     }
                 }
                 .padding(20)
-                .frame(maxWidth: 760)
+                .frame(maxWidth: contentMaxWidth)
                 .frame(maxWidth: .infinity)
             }
             .navigationTitle("Aperçu")
+            #if os(visionOS)
+            .toolbar {
+                ToolbarItem(placement: .bottomOrnament) {
+                    Button {
+                        isPresentingNewExpense = true
+                    } label: {
+                        Label("Nouvelle dépense", systemImage: "plus")
+                    }
+                }
+            }
+            .sheet(isPresented: $isPresentingNewExpense) {
+                ExpenseFormView()
+            }
+            #endif
         }
     }
 

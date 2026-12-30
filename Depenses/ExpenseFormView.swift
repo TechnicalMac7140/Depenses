@@ -70,6 +70,9 @@ struct ExpenseFormView: View {
             #if os(macOS)
             .frame(minWidth: 460, minHeight: 560)
             #endif
+            #if os(visionOS)
+            .frame(minWidth: 560, minHeight: 640)
+            #endif
             .onAppear {
                 if existing == nil {
                     amountIsFocused = true
@@ -130,6 +133,7 @@ struct ExpenseFormView: View {
                         )
                     }
                     .buttonStyle(.plain)
+                    .spatialHoverEffect()
                     .accessibilityAddTraits(category == item ? .isSelected : [])
                 }
             }

@@ -73,6 +73,14 @@ struct SettingsView: View {
             } message: {
                 Text("Cette action est définitive et ne peut pas être annulée.")
             }
+            #if os(iOS)
+            .onChange(of: monthlyBudget) { _, _ in
+                PhoneWatchSync.shared.pushSnapshot()
+            }
+            .onChange(of: currencyCode) { _, _ in
+                PhoneWatchSync.shared.pushSnapshot()
+            }
+            #endif
         }
     }
 

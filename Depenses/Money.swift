@@ -17,6 +17,17 @@ enum Money {
         return Decimal(string: cleaned, locale: Locale(identifier: "en_US_POSIX"))
     }
 
+    /// Montant saisi sans symbole ni séparateur de milliers, par exemple « 12.5 ».
+    static func plainString(from amount: Decimal) -> String {
+        let formatter = NumberFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.numberStyle = .decimal
+        formatter.usesGroupingSeparator = false
+        formatter.minimumFractionDigits = 0
+        formatter.maximumFractionDigits = 2
+        return formatter.string(from: NSDecimalNumber(decimal: amount)) ?? "\(amount)"
+    }
+
     static func double(from amount: Decimal) -> Double {
         NSDecimalNumber(decimal: amount).doubleValue
     }
